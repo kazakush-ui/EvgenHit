@@ -1,0 +1,118 @@
+name: Build EvgenHit APK
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack Project
+        run: |
+          python3 -c '
+          import base64, gzip, json, os
+          b64 = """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
+          rdZ2VQAA""".replace("\n", "").replace(" ", "")
+          files = json.loads(gzip.decompress(base64.b64decode(b64)).decode("utf-8"))
+          for path, content in files.items():
+              os.makedirs(os.path.dirname(path), exist_ok=True)
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write(content)
+          print("UNPACKED:", len(files), "FILES")
+          '
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.2'
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EvgenHit-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
