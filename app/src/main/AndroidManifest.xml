@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://android.com">
     <uses-permission android:name="android.permission.INTERNET" />
-    <application android:label="Евген_Хит 🤘" android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar" android:usesCleartextTraffic="true">
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <application
+        android:icon="@drawable/ic_ruby_headphones"
+        android:roundIcon="@drawable/ic_ruby_headphones"
+        android:label="Женькин плеер"
+        android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar"
+        android:usesCleartextTraffic="true">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
