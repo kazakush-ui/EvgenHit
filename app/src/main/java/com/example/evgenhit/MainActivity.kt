@@ -219,5 +219,6 @@ class MainActivity : AppCompatActivity() {
 
             withContext(Dispatchers.Main) {
                 if (parsed.isEmpty()) {
-                    Toast.makeText(
-                        this@MainActivity,
+                    val msg = if (err != null) "Ошибка: $err" else "Треки не найдены"
+                    Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
+                } else {
