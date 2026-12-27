@@ -91,9 +91,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnPrev).setOnClickListener {
             if (shown.isNotEmpty()) play(if (idx - 1 >= 0) idx - 1 else shown.size - 1)
         }
-        findViewById<Button>(R.id.btnNext).setOnClickListener {
-            if (shown.isNotEmpty()) play(if (idx + 1 < shown.size) idx + 1 else 0)
-        }
+        
         findViewById<Button>(R.id.btnPlay).setOnClickListener {
             if (mp != null && !mp!!.isPlaying) mp!!.start()
             else if (mp == null && shown.isNotEmpty()) play(if (idx >= 0) idx else 0)
