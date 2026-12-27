@@ -3,216 +3,226 @@
 
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0E1621">
+    android:background="#0B0E11">
 
+    <!-- Твоё фото с пейджером на 100% яркости -->
     <ImageView
         android:id="@+id/ivBgPhoto"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:scaleType="centerCrop"
-        android:alpha="0.45" />
+        android:scaleType="fitXY" />
 
+    <!-- Сетка с процентными отступами (weight), сажающая интерфейс внутрь пейджера -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:gravity="center"
-        android:padding="14dp">
+        android:weightSum="100">
 
+        <!-- 1. Верхние 55% экрана оставляем полностью открытыми (вывеска Женькин плеер, Могилёв, лицо) -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="55" />
+
+        <!-- 2. ЖК-ЭКРАН ВНУТРИ ПЕЙДЖЕРА (занимает 24% высоты экрана, с отступами по бокам под корпус) -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="24"
             android:orientation="vertical"
-            android:background="#1A1C1E"
-            android:padding="14dp"
-            android:elevation="12dp">
+            android:layout_marginStart="58dp"
+            android:layout_marginEnd="66dp"
+            android:background="#B39BB88F"
+            android:padding="4dp">
 
+            <!-- Строка поиска с лупой -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="26dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginBottom="8dp">
+                android:background="#998AA87E"
+                android:paddingStart="4dp"
+                android:paddingEnd="2dp">
 
                 <TextView
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="ЖЕНЬКИН ПЛЕЕР • MOGILEV"
-                    android:textColor="#9AA0A6"
+                    android:text="🔍"
                     android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:fontFamily="monospace" />
+                    android:textColor="#1B2A17" />
 
-                <View
-                    android:layout_width="18dp"
-                    android:layout_height="6dp"
-                    android:background="#76FF03" />
+                <EditText
+                    android:id="@+id/etSearch"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@android:color/transparent"
+                    android:hint="Поиск..."
+                    android:textColor="#1B2A17"
+                    android:textColorHint="#3B5235"
+                    android:textSize="11sp"
+                    android:padding="0dp"
+                    android:singleLine="true"
+                    android:imeOptions="actionSearch" />
+
+                <Button
+                    android:id="@+id/btnSearch"
+                    android:layout_width="32dp"
+                    android:layout_height="22dp"
+                    android:text="OK"
+                    android:textSize="8sp"
+                    android:padding="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:backgroundTint="#263822"
+                    android:textColor="#9BB88F" />
             </LinearLayout>
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#263822"
+                android:layout_marginTop="2dp"
+                android:layout_marginBottom="2dp" />
+
+            <!-- Список песен + ползунок справа -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="340dp"
-                android:orientation="vertical"
-                android:background="#9BB88F"
-                android:padding="8dp">
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <ListView
+                    android:id="@+id/listTracks"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:divider="#7A966F"
+                    android:dividerHeight="1dp"
+                    android:scrollbars="none" />
 
                 <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:background="#8AA87E"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="6dp">
+                    android:layout_width="10dp"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:background="#998AA87E"
+                    android:layout_marginStart="2dp"
+                    android:gravity="center_horizontal">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🔍 "
-                        android:textSize="15sp"
+                        android:text="▲"
+                        android:textSize="6sp"
                         android:textColor="#1B2A17" />
 
-                    <EditText
-                        android:id="@+id/etSearch"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:background="@android:color/transparent"
-                        android:hint="Поиск треков..."
-                        android:textColor="#1B2A17"
-                        android:textColorHint="#3B5235"
-                        android:textSize="14sp"
-                        android:singleLine="true"
-                        android:imeOptions="actionSearch" />
+                    <View
+                        android:layout_width="4dp"
+                        android:layout_height="24dp"
+                        android:layout_marginTop="6dp"
+                        android:background="#263822" />
 
-                    <Button
-                        android:id="@+id/btnSearch"
-                        android:layout_width="42dp"
-                        android:layout_height="34dp"
-                        android:text="OK"
-                        android:textSize="10sp"
-                        android:padding="0dp"
-                        android:backgroundTint="#263822"
-                        android:textColor="#9BB88F" />
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="▼"
+                        android:textSize="6sp"
+                        android:textColor="#1B2A17" />
                 </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="2dp"
-                    android:background="#263822"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginBottom="4dp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
-                    android:orientation="horizontal">
-
-                    <ListView
-                        android:id="@+id/listTracks"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:divider="#7A966F"
-                        android:dividerHeight="1dp"
-                        android:scrollbars="none" />
-
-                    <LinearLayout
-                        android:layout_width="18dp"
-                        android:layout_height="match_parent"
-                        android:orientation="vertical"
-                        android:background="#8AA87E"
-                        android:layout_marginStart="4dp"
-                        android:gravity="center_horizontal">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="▲"
-                            android:textSize="9sp"
-                            android:textColor="#1B2A17" />
-
-                        <ProgressBar
-                            android:id="@+id/scrollIndicator"
-                            style="?android:attr/progressBarStyleHorizontal"
-                            android:layout_width="8dp"
-                            android:layout_height="0dp"
-                            android:layout_weight="1"
-                            android:progressDrawable="@android:drawable/progress_horizontal"
-                            android:progressTint="#263822" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="▼"
-                            android:textSize="9sp"
-                            android:textColor="#1B2A17" />
-                    </LinearLayout>
-                </LinearLayout>
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginTop="12dp">
-
-                <Button
-                    android:id="@+id/btnPrev"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:text="⏮"
-                    android:textSize="16sp"
-                    android:backgroundTint="#2B2E33"
-                    android:textColor="#FFFFFF" />
-
-                <Button
-                    android:id="@+id/btnPlay"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="4dp"
-                    android:text="▶"
-                    android:textSize="16sp"
-                    android:backgroundTint="#2B2E33"
-                    android:textColor="#FFFFFF" />
-
-                <Button
-                    android:id="@+id/btnPause"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="4dp"
-                    android:text="⏸"
-                    android:textSize="16sp"
-                    android:backgroundTint="#2B2E33"
-                    android:textColor="#FFFFFF" />
-
-                <Button
-                    android:id="@+id/btnStop"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="4dp"
-                    android:text="⏹"
-                    android:textSize="16sp"
-                    android:backgroundTint="#2B2E33"
-                    android:textColor="#FFFFFF" />
-
-                <Button
-                    android:id="@+id/btnMix"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="4dp"
-                    android:text="🔀"
-                    android:textSize="16sp"
-                    android:backgroundTint="#2B2E33"
-                    android:textColor="#FFFFFF" />
             </LinearLayout>
         </LinearLayout>
+
+        <!-- Небольшой зазор между экраном пейджера и его кнопками (3%) -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="3" />
+
+        <!-- 3. ПЯТЬ КНОПОК УПРАВЛЕНИЯ ПОВЕРХ КНОПОК ПЕЙДЖЕРА (8% высоты) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="8"
+            android:orientation="horizontal"
+            android:layout_marginStart="56dp"
+            android:layout_marginEnd="64dp">
+
+            <Button
+                android:id="@+id/btnPrev"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:text="⏮"
+                android:textSize="11sp"
+                android:padding="0dp"
+                android:minWidth="0dp"
+                android:backgroundTint="#CC1E2022"
+                android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnPlay"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginStart="3dp"
+                android:text="▶"
+                android:textSize="11sp"
+                android:padding="0dp"
+                android:minWidth="0dp"
+                android:backgroundTint="#CC1E2022"
+                android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnPause"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginStart="3dp"
+                android:text="⏸"
+                android:textSize="11sp"
+                android:padding="0dp"
+                android:minWidth="0dp"
+                android:backgroundTint="#CC1E2022"
+                android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnStop"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginStart="3dp"
+                android:text="⏹"
+                android:textSize="11sp"
+                android:padding="0dp"
+                android:minWidth="0dp"
+                android:backgroundTint="#CC1E2022"
+                android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnMix"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginStart="3dp"
+                android:text="🔀"
+                android:textSize="11sp"
+                android:padding="0dp"
+                android:minWidth="0dp"
+                android:backgroundTint="#CC1E2022"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+
+        <!-- Нижние 10% экрана (низ корпуса пейджера и рука) -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="10" />
     </LinearLayout>
 </FrameLayout>
