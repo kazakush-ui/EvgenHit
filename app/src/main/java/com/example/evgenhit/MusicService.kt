@@ -1,157 +1,241 @@
-
 package com.example.evgenhit
 
 import android.app.*
 import android.content.*
+import android.content.pm.ServiceInfo
 import android.media.*
 import android.os.*
-import androidx.core.app.NotificationCompat
-import androidx.media.app.NotificationCompat.MediaStyle
+import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
+import androidx.core.app.NotificationCompat
+import androidx.media.app.NotificationCompat.MediaStyle
 
 class MusicService : Service() {
 
     companion object {
-        const val ACTION_PLAY = "com.example.evgenhit.PLAY"
-        const val ACTION_PAUSE = "com.example.evgenhit.PAUSE"
+        const val ACTION_PLAY_PAUSE = "com.example.evgenhit.PLAY_PAUSE"
         const val ACTION_NEXT = "com.example.evgenhit.NEXT"
         const val ACTION_PREV = "com.example.evgenhit.PREV"
         const val ACTION_STOP = "com.example.evgenhit.STOP"
+        const val ACTION_STATE_CHANGED = "com.example.evgenhit.STATE_CHANGED"
 
         const val CHANNEL_ID = "zp_ch"
         const val NOTIFICATION_ID = 1
+
+        var playlist: List<Track> = emptyList()
+        var currentIndex: Int = -1
+        var isPlayingNow: Boolean = false
     }
 
+    inner class LocalBinder : Binder() {
+        fun getService(): MusicService = this@MusicService
+    }
+
+    private val binder = LocalBinder()
     private var player: MediaPlayer? = null
     private lateinit var session: MediaSessionCompat
+    private val handler = Handler(Looper.getMainLooper())
+
+    private val progressUpdater = object : Runnable {
+        override fun run() {
+            if (player != null && isPlayingNow) {
+                updatePlaybackState()
+            }
+            handler.postDelayed(this, 1000)
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
 
-        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-
         if (Build.VERSION.SDK_INT >= 26) {
-            manager.createNotificationChannel(
-                NotificationChannel(
-                    CHANNEL_ID,
-                    "Женькин плеер",
-                    NotificationManager.IMPORTANCE_LOW
-                )
+            val ch = NotificationChannel(
+                CHANNEL_ID,
+                "Женькин плеер",
+                NotificationManager.IMPORTANCE_LOW
             )
+            (getSystemService(NOTIFICATION_SERVICE) as NotificationManager)
+                .createNotificationChannel(ch)
         }
 
         session = MediaSessionCompat(this, "ZhenkinSession").apply {
-            setCallback(object : MediaSessionCompat.Callback() {
-
-                override fun onPlay() {
-                    player?.let {
-                        if (!it.isPlaying) it.start()
-                        updateState()
-                        showNotification()
-                    }
-                }
-
-                override fun onPause() {
-                    player?.let {
-                        if (it.isPlaying) it.pause()
-                        updateState()
-                        showNotification()
-                    }
-                }
-
-                override fun onStop() {
-                    stopMusic()
-                }
-
-                override fun onSkipToNext() {
-                    sendCommand(ACTION_NEXT)
-                }
-
-                override fun onSkipToPrevious() {
-                    sendCommand(ACTION_PREV)
-                }
-
-                override fun onSeekTo(pos: Long) {
-                    player?.let {
-                        it.seekTo(pos.coerceIn(0L, it.duration.toLong()).toInt())
-                        updateState()
-                    }
-                }
-
-                override fun onFastForward() {
-                    player?.let {
-                        it.seekTo((it.currentPosition + 15000).coerceAtMost(it.duration))
-                        updateState()
-                    }
-                }
-
-                override fun onRewind() {
-                    player?.let {
-                        it.seekTo((it.currentPosition - 15000).coerceAtLeast(0))
-                        updateState()
-                    }
-                }
-            })
-
             setFlags(
                 MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS or
                 MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS
             )
 
+            setCallback(object : MediaSessionCompat.Callback() {
+                override fun onPlay() {
+                    if (player == null) {
+                        if (playlist.isNotEmpty()) playIndex(if (currentIndex >= 0) currentIndex else 0)
+                    } else if (player?.isPlaying == false) {
+                        player?.start()
+                        isPlayingNow = true
+                        updatePlaybackState()
+                        showNotification()
+                        notifyUi()
+                    }
+                }
+
+                override fun onPause() {
+                    if (player?.isPlaying == true) {
+                        player?.pause()
+                        isPlayingNow = false
+                        updatePlaybackState()
+                        showNotification()
+                        notifyUi()
+                    }
+                }
+
+                override fun onStop() {
+                    stopPlayback()
+                }
+
+                override fun onSkipToNext() {
+                    playNext()
+                }
+
+                override fun onSkipToPrevious() {
+                    playPrev()
+                }
+
+                override fun onSeekTo(pos: Long) {
+                    try {
+                        player?.let {
+                            it.seekTo(pos.coerceIn(0L, it.duration.toLong()).toInt())
+                            updatePlaybackState()
+                        }
+                    } catch (_: Exception) {}
+                }
+
+                override fun onFastForward() {
+                    try {
+                        player?.let {
+                            it.seekTo((it.currentPosition + 15000).coerceAtMost(it.duration))
+                            updatePlaybackState()
+                        }
+                    } catch (_: Exception) {}
+                }
+
+                override fun onRewind() {
+                    try {
+                        player?.let {
+                            it.seekTo((it.currentPosition - 15000).coerceAtLeast(0))
+                            updatePlaybackState()
+                        }
+                    } catch (_: Exception) {}
+                }
+            })
+
             isActive = true
         }
+
+        handler.post(progressUpdater)
     }
 
-    private fun sendCommand(action: String) {
-        sendBroadcast(Intent(action).setPackage(packageName))
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_PLAY_PAUSE -> togglePlayPause()
+            ACTION_NEXT -> playNext()
+            ACTION_PREV -> playPrev()
+            ACTION_STOP -> stopPlayback()
+        }
+        return START_NOT_STICKY
     }
 
-    fun playTrack(url: String, title: String, artist: String) {
+    fun playIndex(index: Int) {
+        if (index !in playlist.indices) return
+        currentIndex = index
+        val track = playlist[index]
+
         stopPlayerOnly()
 
         player = MediaPlayer().apply {
             setWakeMode(applicationContext, PowerManager.PARTIAL_WAKE_LOCK)
-
             setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build()
             )
-
-            setDataSource(url)
-
+            setDataSource(track.url)
             setOnPreparedListener {
                 it.start()
-                updateState()
-                showNotification(title, artist)
+                isPlayingNow = true
+                updateMetadata(track, it.duration.toLong())
+                updatePlaybackState()
+                showNotification()
+                notifyUi()
             }
-
             setOnCompletionListener {
-                sendCommand(ACTION_NEXT)
+                playNext()
             }
-
             setOnErrorListener { _, _, _ ->
-                sendCommand(ACTION_NEXT)
+                playNext()
                 true
             }
-
             prepareAsync()
         }
-
-        currentTitle = title
-        currentArtist = artist
+        notifyUi()
     }
 
-    private var currentTitle = ""
-    private var currentArtist = ""
+    fun togglePlayPause() {
+        val p = player
+        if (p == null) {
+            if (playlist.isNotEmpty()) playIndex(if (currentIndex >= 0) currentIndex else 0)
+            return
+        }
+        if (p.isPlaying) {
+            p.pause()
+            isPlayingNow = false
+        } else {
+            p.start()
+            isPlayingNow = true
+        }
+        updatePlaybackState()
+        showNotification()
+        notifyUi()
+    }
 
-    private fun updateState() {
+    fun playNext() {
+        if (playlist.isNotEmpty()) {
+            playIndex(if (currentIndex + 1 < playlist.size) currentIndex + 1 else 0)
+        }
+    }
+
+    fun playPrev() {
+        if (playlist.isNotEmpty()) {
+            playIndex(if (currentIndex - 1 >= 0) currentIndex - 1 else playlist.size - 1)
+        }
+    }
+
+    fun stopPlayback() {
+        stopPlayerOnly()
+        currentIndex = -1
+        isPlayingNow = false
+        session.setPlaybackState(
+            PlaybackStateCompat.Builder()
+                .setState(PlaybackStateCompat.STATE_STOPPED, 0L, 0f)
+                .build()
+        )
+        notifyUi()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    private fun updateMetadata(track: Track, durationMs: Long) {
+        session.setMetadata(
+            MediaMetadataCompat.Builder()
+                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, track.title)
+                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, track.artist)
+                .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, durationMs)
+                .build()
+        )
+    }
+
+    private fun updatePlaybackState() {
         val p = player ?: return
-
-        val playing = p.isPlaying
-
         val actions =
             PlaybackStateCompat.ACTION_PLAY or
             PlaybackStateCompat.ACTION_PAUSE or
@@ -167,114 +251,47 @@ class MusicService : Service() {
             PlaybackStateCompat.Builder()
                 .setActions(actions)
                 .setState(
-                    if (playing) PlaybackStateCompat.STATE_PLAYING
+                    if (isPlayingNow) PlaybackStateCompat.STATE_PLAYING
                     else PlaybackStateCompat.STATE_PAUSED,
                     p.currentPosition.toLong(),
-                    if (playing) 1f else 0f
+                    if (isPlayingNow) 1f else 0f
                 )
                 .build()
         )
+    }
 
-        session.setMetadata(
-            android.support.v4.media.MediaMetadataCompat.Builder()
-                .putString(android.support.v4.media.MediaMetadataCompat.METADATA_KEY_TITLE, currentTitle)
-                .putString(android.support.v4.media.MediaMetadataCompat.METADATA_KEY_ARTIST, currentArtist)
-                .putLong(android.support.v4.media.MediaMetadataCompat.METADATA_KEY_DURATION, p.duration.toLong())
-                .build()
+    private fun servicePendingIntent(action: String, reqCode: Int): PendingIntent {
+        val intent = Intent(this, MusicService::class.java).apply { this.action = action }
+        return PendingIntent.getService(
+            this,
+            reqCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }
 
-    private fun showNotification(
-        title: String = currentTitle,
-        artist: String = currentArtist
-    ) {
-        val playIntent = PendingIntent.getBroadcast(
-            this, 10,
-            Intent(if (player?.isPlaying == true) ACTION_PAUSE else ACTION_PLAY).setPackage(packageName),
+    private fun showNotification() {
+        val track = playlist.getOrNull(currentIndex) ?: return
+
+        val piOpen = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val prevIntent = PendingIntent.getBroadcast(
-            this, 11, Intent(ACTION_PREV).setPackage(packageName),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val nextIntent = PendingIntent.getBroadcast(
-            this, 12, Intent(ACTION_NEXT).setPackage(packageName),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val stopIntent = PendingIntent.getBroadcast(
-            this, 13, Intent(ACTION_STOP).setPackage(packageName),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
+        val playIcon = if (isPlayingNow) {
+            android.R.drawable.ic_media_pause
+        } else {
+            android.R.drawable.ic_media_play
+        }
 
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_ruby_headphones)
-            .setContentTitle(title)
-            .setContentText(artist)
-            .setOngoing(player?.isPlaying == true)
+            .setContentTitle(track.title)
+            .setContentText(track.artist)
+            .setContentIntent(piOpen)
+            .setOngoing(isPlayingNow)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .addAction(android.R.drawable.ic_media_previous, "Назад", prevIntent)
-            .addAction(
-                if (player?.isPlaying == true) android.R.drawable.ic_media_pause
-                else android.R.drawable.ic_media_play,
-                if (player?.isPlaying == true) "Пауза" else "Играть",
-                playIntent
-            )
-            .addAction(android.R.drawable.ic_media_next, "Вперёд", nextIntent)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Стоп", stopIntent)
-            .setStyle(
-                MediaStyle()
-                    .setMediaSession(session.sessionToken)
-                    .setShowActionsInCompactView(0, 1, 2)
-            )
-            .build()
-
-        if (Build.VERSION.SDK_INT >= 29) {
-            startForeground(NOTIFICATION_ID, notification,
-                android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
-        }
-    }
-
-    private fun stopPlayerOnly() {
-        try {
-            player?.stop()
-            player?.release()
-        } catch (_: Exception) {
-        }
-        player = null
-    }
-
-    private fun stopMusic() {
-        stopPlayerOnly()
-        session.setPlaybackState(
-            PlaybackStateCompat.Builder()
-                .setState(PlaybackStateCompat.STATE_STOPPED, 0, 0f)
-                .build()
-        )
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf()
-    }
-
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
-            ACTION_PLAY -> session.controller.transportControls.play()
-            ACTION_PAUSE -> session.controller.transportControls.pause()
-            ACTION_NEXT -> sendCommand(ACTION_NEXT)
-            ACTION_PREV -> sendCommand(ACTION_PREV)
-            ACTION_STOP -> stopMusic()
-        }
-        return START_NOT_STICKY
-    }
-
-    override fun onDestroy() {
-        stopPlayerOnly()
-        session.release()
-        super.onDestroy()
-    }
-
-    override fun onBind(intent: Intent?): IBinder? = null
-}
+            .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
+            .addAction(android.R.drawable.ic_media_previous, "Назад", servicePendingIntent(ACTION_PREV, 1))
