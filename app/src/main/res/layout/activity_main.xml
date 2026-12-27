@@ -1,56 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+        xmlns:android="http://schemas.android.com/apk/res/android"
+
+        xmlns:app="http://schemas.android.com/apk/res-auto"
 
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B0E11">
+    android:background="#000000">
 
-    <!-- Твоё фото с пейджером на 100% яркости -->
-    <ImageView
-        android:id="@+id/ivBgPhoto"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scaleType="fitXY" />
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/photoContainer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintDimensionRatio="4:5"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
-    <!-- Сетка с процентными отступами (weight), сажающая интерфейс внутрь пейджера -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:weightSum="100">
-
-        <!-- 1. Верхние 55% экрана оставляем полностью открытыми (вывеска Женькин плеер, Могилёв, лицо) -->
-        <View
+        <ImageView
+            android:id="@+id/ivBgPhoto"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="55" />
+            android:layout_height="match_parent"
+            android:scaleType="fitXY" />
 
-        <!-- 2. ЖК-ЭКРАН ВНУТРИ ПЕЙДЖЕРА (занимает 24% высоты экрана, с отступами по бокам под корпус) -->
+        <androidx.constraintlayout.widget.Guideline android:id="@+id/glScreenTop" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" app:layout_constraintGuide_percent="0.425" />
+        <androidx.constraintlayout.widget.Guideline android:id="@+id/glScreenBottom" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" app:layout_constraintGuide_percent="0.615" />
+        <androidx.constraintlayout.widget.Guideline android:id="@+id/glScreenLeft" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" app:layout_constraintGuide_percent="0.195" />
+        <androidx.constraintlayout.widget.Guideline android:id="@+id/glScreenRight" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" app:layout_constraintGuide_percent="0.615" />
+
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_weight="24"
             android:orientation="vertical"
-            android:layout_marginStart="58dp"
-            android:layout_marginEnd="66dp"
-            android:background="#B39BB88F"
-            android:padding="4dp">
+            android:background="#9BB88F"
+            android:padding="2dp"
+            app:layout_constraintTop_toTopOf="@id/glScreenTop"
+            app:layout_constraintBottom_toBottomOf="@id/glScreenBottom"
+            app:layout_constraintStart_toStartOf="@id/glScreenLeft"
+            app:layout_constraintEnd_toEndOf="@id/glScreenRight">
 
-            <!-- Строка поиска с лупой -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="26dp"
+                android:layout_height="18dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:background="#998AA87E"
-                android:paddingStart="4dp"
+                android:paddingStart="2dp"
                 android:paddingEnd="2dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="🔍"
-                    android:textSize="11sp"
+                    android:text="🔍 "
+                    android:textSize="8sp"
                     android:textColor="#1B2A17" />
 
                 <EditText
@@ -59,35 +61,33 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:background="@android:color/transparent"
-                    android:hint="Поиск..."
+                    android:hint="Поиск треков..."
                     android:textColor="#1B2A17"
                     android:textColorHint="#3B5235"
-                    android:textSize="11sp"
+                    android:textSize="8.5sp"
                     android:padding="0dp"
                     android:singleLine="true"
                     android:imeOptions="actionSearch" />
 
-                <Button
+                <TextView
                     android:id="@+id/btnSearch"
-                    android:layout_width="32dp"
-                    android:layout_height="22dp"
-                    android:text="OK"
-                    android:textSize="8sp"
-                    android:padding="0dp"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:backgroundTint="#263822"
-                    android:textColor="#9BB88F" />
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text=" OK "
+                    android:textSize="7.5sp"
+                    android:textStyle="bold"
+                    android:background="#263822"
+                    android:textColor="#9BB88F"
+                    android:padding="1dp" />
             </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:background="#263822"
-                android:layout_marginTop="2dp"
-                android:layout_marginBottom="2dp" />
+                android:layout_marginTop="1dp"
+                android:layout_marginBottom="1dp" />
 
-            <!-- Список песен + ползунок справа -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
@@ -99,15 +99,15 @@
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:divider="#7A966F"
-                    android:dividerHeight="1dp"
+                    android:divider="@android:color/transparent"
+                    android:dividerHeight="0dp"
                     android:scrollbars="none" />
 
                 <LinearLayout
-                    android:layout_width="10dp"
+                    android:layout_width="7dp"
                     android:layout_height="match_parent"
                     android:orientation="vertical"
-                    android:background="#998AA87E"
+                    android:background="#8AA87E"
                     android:layout_marginStart="2dp"
                     android:gravity="center_horizontal">
 
@@ -115,13 +115,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="▲"
-                        android:textSize="6sp"
+                        android:textSize="4.5sp"
                         android:textColor="#1B2A17" />
 
                     <View
-                        android:layout_width="4dp"
-                        android:layout_height="24dp"
-                        android:layout_marginTop="6dp"
+                        android:layout_width="3.5dp"
+                        android:layout_height="14dp"
+                        android:layout_marginTop="3dp"
                         android:background="#263822" />
 
                     <View
@@ -133,96 +133,32 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="▼"
-                        android:textSize="6sp"
+                        android:textSize="4.5sp"
                         android:textColor="#1B2A17" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Небольшой зазор между экраном пейджера и его кнопками (3%) -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="3" />
+        <androidx.constraintlayout.widget.Guideline android:id="@+id/glBtnTop" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" app:layout_constraintGuide_percent="0.635" />
+        <androidx.constraintlayout.widget.Guideline android:id="@+id/glBtnBottom" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" app:layout_constraintGuide_percent="0.705" />
+        <androidx.constraintlayout.widget.Guideline android:id="@+id/glBtnLeft" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" app:layout_constraintGuide_percent="0.190" />
+        <androidx.constraintlayout.widget.Guideline android:id="@+id/glBtnRight" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" app:layout_constraintGuide_percent="0.620" />
 
-        <!-- 3. ПЯТЬ КНОПОК УПРАВЛЕНИЯ ПОВЕРХ КНОПОК ПЕЙДЖЕРА (8% высоты) -->
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_weight="8"
             android:orientation="horizontal"
-            android:layout_marginStart="56dp"
-            android:layout_marginEnd="64dp">
+            app:layout_constraintTop_toTopOf="@id/glBtnTop"
+            app:layout_constraintBottom_toBottomOf="@id/glBtnBottom"
+            app:layout_constraintStart_toStartOf="@id/glBtnLeft"
+            app:layout_constraintEnd_toEndOf="@id/glBtnRight">
 
-            <Button
-                android:id="@+id/btnPrev"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:text="⏮"
-                android:textSize="11sp"
-                android:padding="0dp"
-                android:minWidth="0dp"
-                android:backgroundTint="#CC1E2022"
-                android:textColor="#FFFFFF" />
-
-            <Button
-                android:id="@+id/btnPlay"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginStart="3dp"
-                android:text="▶"
-                android:textSize="11sp"
-                android:padding="0dp"
-                android:minWidth="0dp"
-                android:backgroundTint="#CC1E2022"
-                android:textColor="#FFFFFF" />
-
-            <Button
-                android:id="@+id/btnPause"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginStart="3dp"
-                android:text="⏸"
-                android:textSize="11sp"
-                android:padding="0dp"
-                android:minWidth="0dp"
-                android:backgroundTint="#CC1E2022"
-                android:textColor="#FFFFFF" />
-
-            <Button
-                android:id="@+id/btnStop"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginStart="3dp"
-                android:text="⏹"
-                android:textSize="11sp"
-                android:padding="0dp"
-                android:minWidth="0dp"
-                android:backgroundTint="#CC1E2022"
-                android:textColor="#FFFFFF" />
-
-            <Button
-                android:id="@+id/btnMix"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginStart="3dp"
-                android:text="🔀"
-                android:textSize="11sp"
-                android:padding="0dp"
-                android:minWidth="0dp"
-                android:backgroundTint="#CC1E2022"
-                android:textColor="#FFFFFF" />
+            <View android:id="@+id/btnPrev" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="?attr/selectableItemBackground" />
+            <View android:id="@+id/btnPlay" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="?attr/selectableItemBackground" />
+            <View android:id="@+id/btnNext" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="?attr/selectableItemBackground" />
+            <View android:id="@+id/btnStop" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="?attr/selectableItemBackground" />
+            <View android:id="@+id/btnMix" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="?attr/selectableItemBackground" />
         </LinearLayout>
 
-        <!-- Нижние 10% экрана (низ корпуса пейджера и рука) -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="10" />
-    </LinearLayout>
-</FrameLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
