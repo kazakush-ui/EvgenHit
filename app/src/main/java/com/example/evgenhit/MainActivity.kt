@@ -8,6 +8,9 @@ import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -33,6 +36,13 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        val splash = findViewById<View>(R.id.splashOverlay)
+        Handler(Looper.getMainLooper()).postDelayed({
+            splash.animate().alpha(0f).setDuration(450).withEndAction {
+                splash.visibility = View.GONE
+            }.start()
+        }, 1800)
+
         val ivBg = findViewById<ImageView>(R.id.ivBgPhoto)
         val resId = resources.getIdentifier("bg_pager_photo", "drawable", packageName)
         if (resId != 0) ivBg.setImageResource(resId)
@@ -49,19 +59,19 @@ class MainActivity : AppCompatActivity() {
                 val row = LinearLayout(this@MainActivity).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
-                    setPadding(4, 2, 2, 2)
+                    setPadding(4, 3, 2, 3)
                     setBackgroundColor(if (active) Color.parseColor("#263822") else Color.TRANSPARENT)
                 }
                 val tv = TextView(this@MainActivity).apply {
                     text = "🎵 ${shown[pos].title}"
-                    textSize = 8.5f
+                    textSize = 9.5f
                     maxLines = 1
                     setTextColor(if (active) Color.parseColor("#B8D4AD") else Color.parseColor("#1B2A17"))
                     layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                 }
                 val dlBtn = TextView(this@MainActivity).apply {
                     text = " ⬇ "
-                    textSize = 9f
+                    textSize = 10f
                     setPadding(4, 0, 4, 0)
                     setTextColor(if (active) Color.parseColor("#B8D4AD") else Color.parseColor("#1B2A17"))
                     setOnClickListener { download(shown[pos]) }
@@ -88,9 +98,7 @@ class MainActivity : AppCompatActivity() {
         et.setOnEditorActionListener { _, id, _ ->
             if (id == EditorInfo.IME_ACTION_SEARCH) { findViewById<View>(R.id.btnSearch).performClick(); true } else false
         }
-        findViewById<View>(R.id.btnPrev).setOnClickListener {
-            if (shown.isNotEmpty()) play(if (idx - 1 >= 0) idx - 1 else shown.size - 1)
-        }
+        findViewById<View>(R.id.btnPrev).setOnClickListener { playPrev() }
         findViewById<View>(R.id.btnPlay).setOnClickListener {
             if (mp != null) {
                 if (mp!!.isPlaying) mp!!.pause() else mp!!.start()
@@ -98,14 +106,24 @@ class MainActivity : AppCompatActivity() {
                 play(if (idx >= 0) idx else 0)
             }
         }
-        findViewById<View>(R.id.btnNext).setOnClickListener {
-            if (shown.isNotEmpty()) play(if (idx + 1 < shown.size) idx + 1 else 0)
-        }
+        findViewById<View>(R.id.btnNext).setOnClickListener { playNext() }
         findViewById<View>(R.id.btnStop).setOnClickListener {
             mp?.stop(); mp?.release(); mp = null
             idx = -1
             adapter.notifyDataSetChanged()
         }
+    }
+
+    private fun playNext() {
+        if (shown.isEmpty()) return
+        val nextIdx = if (idx + 1 < shown.size) idx + 1 else 0
+        play(nextIdx)
+    }
+
+    private fun playPrev() {
+        if (shown.isEmpty()) return
+        val prevIdx = if (idx - 1 >= 0) idx - 1 else shown.size - 1
+        play(prevIdx)
     }
 
     private fun fetchFromSite(targetUrl: String, shuffle: Boolean) {
@@ -138,13 +156,24 @@ class MainActivity : AppCompatActivity() {
         adapter.notifyDataSetChanged()
         listView.smoothScrollToPosition(i)
         val t = shown[i]
-        mp?.release()
+
+        try {
+            mp?.reset()
+            mp?.release()
+        } catch (_: Exception) {}
+
         mp = MediaPlayer().apply {
-            setAudioAttributes(AudioAttributes.Builder().setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).setUsage(AudioAttributes.USAGE_MEDIA).build())
+            setWakeMode(applicationContext, PowerManager.PARTIAL_WAKE_LOCK)
+            setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .build()
+            )
             setDataSource(t.url)
-            setOnPreparedListener { start() }
-            setOnCompletionListener { if (shown.isNotEmpty()) play(if (idx + 1 < shown.size) idx + 1 else 0) }
-            setOnErrorListener { _, _, _ -> true }
+            setOnPreparedListener { player -> player.start() }
+            setOnCompletionListener { runOnUiThread { playNext() } }
+            setOnErrorListener { _, _, _ -> runOnUiThread { playNext() }; true }
             prepareAsync()
         }
     }
@@ -158,5 +187,8 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) { Toast.makeText(this, "Ошибка: ${e.message}", Toast.LENGTH_SHORT).show() }
     }
 
-    override fun onDestroy() { super.onDestroy(); mp?.release() }
+    override fun onDestroy() {
+        super.onDestroy()
+        try { mp?.release() } catch (_: Exception) {}
+    }
 }
