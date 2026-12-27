@@ -1,26 +1,218 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="#0E1621" android:padding="12dp">
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="Евген_Хит 🤘 // EL BARTO" android:textColor="#FFD90F" android:textSize="20sp" android:textStyle="bold" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
-        <EditText android:id="@+id/etSearch" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1"
-            android:background="#17212B" android:hint="Поиск трека..." android:textColor="#FFFFFF" android:textColorHint="#6C7883" android:padding="10dp" />
-        <Button android:id="@+id/btnSearch" android:layout_width="wrap_content" android:layout_height="44dp" android:text="🔍" android:backgroundTint="#2B5278" />
-    </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
-        android:background="#1C242B" android:padding="10dp" android:layout_marginTop="10dp">
-        <TextView android:id="@+id/tvScreen" android:layout_width="match_parent" android:layout_height="44dp"
-            android:background="#8BAC0F" android:textColor="#0F380F" android:text="📟 B-PAGER 9000 ГОТОВ"
-            android:gravity="center_vertical" android:padding="8dp" android:textStyle="bold" android:singleLine="true" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
-            <Button android:id="@+id/btnPrev" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="⏮" android:backgroundTint="#2B5278" />
-            <Button android:id="@+id/btnPlay" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="⏯" android:backgroundTint="#5288C1" />
-            <Button android:id="@+id/btnStop" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="⏹" android:backgroundTint="#F14E28" />
-            <Button android:id="@+id/btnNext" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="⏭" android:backgroundTint="#2B5278" />
-            <Button android:id="@+id/btnMix" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="🎲" android:backgroundTint="#FFD90F" android:textColor="#000000" />
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0E1621">
+
+    <ImageView
+        android:id="@+id/ivBgPhoto"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:alpha="0.45" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="14dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#1A1C1E"
+            android:padding="14dp"
+            android:elevation="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="8dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="ЖЕНЬКИН ПЛЕЕР • MOGILEV"
+                    android:textColor="#9AA0A6"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:fontFamily="monospace" />
+
+                <View
+                    android:layout_width="18dp"
+                    android:layout_height="6dp"
+                    android:background="#76FF03" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="340dp"
+                android:orientation="vertical"
+                android:background="#9BB88F"
+                android:padding="8dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="#8AA87E"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="6dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🔍 "
+                        android:textSize="15sp"
+                        android:textColor="#1B2A17" />
+
+                    <EditText
+                        android:id="@+id/etSearch"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@android:color/transparent"
+                        android:hint="Поиск треков..."
+                        android:textColor="#1B2A17"
+                        android:textColorHint="#3B5235"
+                        android:textSize="14sp"
+                        android:singleLine="true"
+                        android:imeOptions="actionSearch" />
+
+                    <Button
+                        android:id="@+id/btnSearch"
+                        android:layout_width="42dp"
+                        android:layout_height="34dp"
+                        android:text="OK"
+                        android:textSize="10sp"
+                        android:padding="0dp"
+                        android:backgroundTint="#263822"
+                        android:textColor="#9BB88F" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="2dp"
+                    android:background="#263822"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="4dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <ListView
+                        android:id="@+id/listTracks"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:divider="#7A966F"
+                        android:dividerHeight="1dp"
+                        android:scrollbars="none" />
+
+                    <LinearLayout
+                        android:layout_width="18dp"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:background="#8AA87E"
+                        android:layout_marginStart="4dp"
+                        android:gravity="center_horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="▲"
+                            android:textSize="9sp"
+                            android:textColor="#1B2A17" />
+
+                        <ProgressBar
+                            android:id="@+id/scrollIndicator"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="8dp"
+                            android:layout_height="0dp"
+                            android:layout_weight="1"
+                            android:progressDrawable="@android:drawable/progress_horizontal"
+                            android:progressTint="#263822" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="▼"
+                            android:textSize="9sp"
+                            android:textColor="#1B2A17" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="12dp">
+
+                <Button
+                    android:id="@+id/btnPrev"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:text="⏮"
+                    android:textSize="16sp"
+                    android:backgroundTint="#2B2E33"
+                    android:textColor="#FFFFFF" />
+
+                <Button
+                    android:id="@+id/btnPlay"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
+                    android:text="▶"
+                    android:textSize="16sp"
+                    android:backgroundTint="#2B2E33"
+                    android:textColor="#FFFFFF" />
+
+                <Button
+                    android:id="@+id/btnPause"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
+                    android:text="⏸"
+                    android:textSize="16sp"
+                    android:backgroundTint="#2B2E33"
+                    android:textColor="#FFFFFF" />
+
+                <Button
+                    android:id="@+id/btnStop"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
+                    android:text="⏹"
+                    android:textSize="16sp"
+                    android:backgroundTint="#2B2E33"
+                    android:textColor="#FFFFFF" />
+
+                <Button
+                    android:id="@+id/btnMix"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
+                    android:text="🔀"
+                    android:textSize="16sp"
+                    android:backgroundTint="#2B2E33"
+                    android:textColor="#FFFFFF" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
-    <ListView android:id="@+id/listTracks" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="8dp" />
-</LinearLayout>
+</FrameLayout>
