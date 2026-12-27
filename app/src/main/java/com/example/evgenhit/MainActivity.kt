@@ -222,3 +222,34 @@ class MainActivity : AppCompatActivity() {
                     val msg = if (err != null) "Ошибка: $err" else "Треки не найдены"
                     Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
                 } else {
+                    shown.clear()
+                    shown.addAll(if (shuffle) parsed.shuffled() else parsed)
+                    MusicService.playlist = shown.toList()
+                    adapter.notifyDataSetChanged()
+                }
+            }
+        }
+    }
+
+    private fun download(t: Track) {
+        try {
+            val fn = "${t.artist} - ${t.title}.mp3".replace(Regex("[^a-zA-Zа-яА-Я0-9 ._-]"), "_")
+            val req = DownloadManager.Request(Uri.parse(t.url))
+                .setTitle(fn)
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fn)
+            (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(req)
+            Toast.makeText(this, "Скачивание: $fn", Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Ошибка: ${e.message}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun onDestroy() {
+        try {
+            unregisterReceiver(stateReceiver)
+            if (isBound) { unbindService(connection); isBound = false }
+        } catch (_: Exception) {}
+        super.onDestroy()
+    }
+}
