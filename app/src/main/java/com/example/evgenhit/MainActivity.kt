@@ -204,8 +204,58 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun play(i: Int) {
+        private fun play(i: Int) {
         if (i !in shown.indices) return
         idx = i; adapter.notifyDataSetChanged(); listView.smoothScrollToPosition(i)
         val t = shown[i]
         try { mp?.reset(); mp?.release() } catch (_: Exception) {}
+        mp = MediaPlayer().apply {
+            setWakeMode(applicationContext, PowerManager.PARTIAL_WAKE_LOCK)
+            setAudioAttributes(AudioAttributes.Builder().setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).setUsage(AudioAttributes.USAGE_MEDIA).build())
+            setDataSource(t.url)
+            setOnPreparedListener { it.start(); updateNotif(true) }
+            setOnCompletionListener { runOnUiThread { playNext() } }
+            setOnErrorListener { _, _, _ -> runOnUiThread { playNext() }; true }
+            prepareAsync()
+        }
+    }
+
+    private fun updateNotif(isPlaying: Boolean) {
+        val tr = shown.getOrNull(idx) ?: return
+        val st = if (isPlaying) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED
+        mediaSession.setPlaybackState(PlaybackStateCompat.Builder().setActions(511L).setState(st, 0L, 1f).build())
+        val piOpen = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val piPrev = PendingIntent.getBroadcast(this, 1, Intent(ACT_PREV).setPackage(packageName), PendingIntent.FLAG_IMMUTABLE)
+        val piPlay = PendingIntent.getBroadcast(this, 2, Intent(ACT_PLAY).setPackage(packageName), PendingIntent.FLAG_IMMUTABLE)
+        val piNext = PendingIntent.getBroadcast(this, 3, Intent(ACT_NEXT).setPackage(packageName), PendingIntent.FLAG_IMMUTABLE)
+        val piStop = PendingIntent.getBroadcast(this, 4, Intent(ACT_STOP).setPackage(packageName), PendingIntent.FLAG_IMMUTABLE)
+        val icon = if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
+        val notif = NotificationCompat.Builder(this, "zp_ch")
+            .setSmallIcon(R.drawable.ic_ruby_headphones)
+            .setContentTitle(tr.title)
+            .setContentText(tr.artist)
+            .setContentIntent(piOpen)
+            .setOngoing(isPlaying)
+            .addAction(android.R.drawable.ic_media_previous, "Назад", piPrev)
+            .addAction(icon, "Пауза", piPlay)
+            .addAction(android.R.drawable.ic_media_next, "Вперёд", piNext)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Стоп", piStop)
+            .setStyle(MediaStyle().setMediaSession(mediaSession.sessionToken).setShowActionsInCompactView(0, 1, 2))
+            .build()
+        (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(1, notif)
+    }
+
+    private fun download(t: Track) {
+        try {
+            val fn = "${t.artist} - ${t.title}.mp3".replace(Regex("[^a-zA-Zа-яА-Я0-9 ._-]"), "_")
+            val req = DownloadManager.Request(Uri.parse(t.url)).setTitle(fn).setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED).setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fn)
+            (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(req)
+            Toast.makeText(this, "Скачивание: $fn", Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) { Toast.makeText(this, "Ошибка: ${e.message}", Toast.LENGTH_SHORT).show() }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        try { unregisterReceiver(receiver); mediaSession.release(); mp?.release() } catch (_: Exception) {}
+    }
+}
