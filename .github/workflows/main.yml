@@ -15,6 +15,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.2'
+      - name: Copy BG Photo
+        run: |
+          mkdir -p app/src/main/res/drawable
+          cp bg_pager_photo.* app/src/main/res/drawable/ 2>/dev/null || true
       - name: Build APK
         run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
