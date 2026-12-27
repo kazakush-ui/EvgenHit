@@ -49,20 +49,20 @@ class MainActivity : AppCompatActivity() {
                 val row = LinearLayout(this@MainActivity).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
-                    setPadding(12, 10, 8, 10)
+                    setPadding(4, 2, 2, 2)
                     setBackgroundColor(if (active) Color.parseColor("#263822") else Color.TRANSPARENT)
                 }
                 val tv = TextView(this@MainActivity).apply {
-                    text = "🎵 ${shown[pos].artist} — ${shown[pos].title}"
-                    textSize = 14f
+                    text = "🎵 ${shown[pos].title}"
+                    textSize = 8.5f
                     maxLines = 1
                     setTextColor(if (active) Color.parseColor("#B8D4AD") else Color.parseColor("#1B2A17"))
                     layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                 }
                 val dlBtn = TextView(this@MainActivity).apply {
                     text = " ⬇ "
-                    textSize = 16f
-                    setPadding(12, 4, 12, 4)
+                    textSize = 9f
+                    setPadding(4, 0, 4, 0)
                     setTextColor(if (active) Color.parseColor("#B8D4AD") else Color.parseColor("#1B2A17"))
                     setOnClickListener { download(shown[pos]) }
                 }
@@ -76,30 +76,32 @@ class MainActivity : AppCompatActivity() {
 
         fetchFromSite(siteUrl, true)
 
-        findViewById<Button>(R.id.btnMix).setOnClickListener {
+        findViewById<View>(R.id.btnMix).setOnClickListener {
             et.setText("")
             fetchFromSite(siteUrl, true)
         }
-        findViewById<Button>(R.id.btnSearch).setOnClickListener {
+        findViewById<View>(R.id.btnSearch).setOnClickListener {
             val q = et.text.toString().trim()
             if (q.isEmpty()) fetchFromSite(siteUrl, true)
             else fetchFromSite("$siteUrl/search?q=${URLEncoder.encode(q, "UTF-8")}", false)
         }
         et.setOnEditorActionListener { _, id, _ ->
-            if (id == EditorInfo.IME_ACTION_SEARCH) { findViewById<Button>(R.id.btnSearch).performClick(); true } else false
+            if (id == EditorInfo.IME_ACTION_SEARCH) { findViewById<View>(R.id.btnSearch).performClick(); true } else false
         }
-        findViewById<Button>(R.id.btnPrev).setOnClickListener {
+        findViewById<View>(R.id.btnPrev).setOnClickListener {
             if (shown.isNotEmpty()) play(if (idx - 1 >= 0) idx - 1 else shown.size - 1)
         }
-        
-        findViewById<Button>(R.id.btnPlay).setOnClickListener {
-            if (mp != null && !mp!!.isPlaying) mp!!.start()
-            else if (mp == null && shown.isNotEmpty()) play(if (idx >= 0) idx else 0)
+        findViewById<View>(R.id.btnPlay).setOnClickListener {
+            if (mp != null) {
+                if (mp!!.isPlaying) mp!!.pause() else mp!!.start()
+            } else if (shown.isNotEmpty()) {
+                play(if (idx >= 0) idx else 0)
+            }
         }
-        findViewById<Button>(R.id.btnPause).setOnClickListener {
-            if (mp?.isPlaying == true) mp?.pause()
+        findViewById<View>(R.id.btnNext).setOnClickListener {
+            if (shown.isNotEmpty()) play(if (idx + 1 < shown.size) idx + 1 else 0)
         }
-        findViewById<Button>(R.id.btnStop).setOnClickListener {
+        findViewById<View>(R.id.btnStop).setOnClickListener {
             mp?.stop(); mp?.release(); mp = null
             idx = -1
             adapter.notifyDataSetChanged()
